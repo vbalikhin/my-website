@@ -8,7 +8,7 @@ services:
   web:
     build: .
     # Какой образ использовать. Мы берем тот самый кастомный v4, который собрали ранее.
-    image: my-custom-site:latest
+    image: my-custom-site:${IMAGE_TAG:-latest}
     # Явно задаем имя контейнера (иначе Docker выдаст случайное, вроде "nostalgic_dirac")
     container_name: my_website
     # Проброс портов. Слева — порт на виртуалке (хосте), справа — порт внутри контейнера.
