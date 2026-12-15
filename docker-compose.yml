@@ -19,7 +19,29 @@ services:
     # Наш скрипт run.sh прочитает переменную USER_NAME и подставит её в HTML.
     environment:
       - USER_NAME=Сеньор из Docker Compose
+    depends_on:
+      db:
+        condition: service_healthy
     # Политика перезапуска. 
     # "always" означает: если контейнер упадет с ошибкой или сервер перезагрузится — Docker сам его поднимет. 
     # Обязательный параметр для боевых (продакшен) серверов!
     restart: always
+
+  db:
+    image: postgres:16-alpine
+    container_name: my_postgres
+    environment:
+      - POSTGRES_DB=appdb
+      - POSTGRES_USER=appuser
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-changeme}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U appuser -d appdb"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: always
+
+volumes:
+ pgdata:
