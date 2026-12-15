@@ -19,6 +19,16 @@ jobs:
 
         docker-compose down
         docker-compose up -d --build
+
     - name: Cleanup old images
       run: |
         docker image prune -f --filter "label=com.docker.compose.project=my-website"
+
+    - name: Smoke Test (Check if site is up)
+      run: |
+        echo "Ждем 3 секунды, чтобы Nginx успел запуститься..."
+        sleep 3
+
+        # -s (тихий режим), -f (выдавать ошибку при HTTP-статусе >= 400)
+        curl -s -f http://localhost:8080 > /dev/null
+        echo "✅ Сайт успешно отвечает! Деплой прошел проверку."
