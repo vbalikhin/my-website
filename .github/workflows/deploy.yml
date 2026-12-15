@@ -26,9 +26,9 @@ jobs:
 
     - name: Smoke Test (Check if site is up)
       run: |
-        echo "Ждем 3 секунды, чтобы Nginx успел запуститься..."
-        sleep 3
+        echo "Ждем 5 секунд, чтобы Nginx успел запуститься..."
+        sleep 5
 
         # -s (тихий режим), -f (выдавать ошибку при HTTP-статусе >= 400)
-        curl -s -f http://localhost:8080 > /dev/null
+        curl -s -f http://localhost:80 > /dev/null
         echo "✅ Сайт успешно отвечает! Деплой прошел проверку."
