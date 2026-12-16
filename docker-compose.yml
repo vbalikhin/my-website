@@ -17,14 +17,25 @@ services:
       - "80:80"
     # Переменные окружения. Они передаются внутрь контейнера.
     # Наш скрипт run.sh прочитает переменную USER_NAME и подставит её в HTML.
-    environment:
-      - USER_NAME=Сеньор из Docker Compose
     depends_on:
-      db:
-        condition: service_healthy
+      - api
     # Политика перезапуска. 
     # "always" означает: если контейнер упадет с ошибкой или сервер перезагрузится — Docker сам его поднимет. 
     # Обязательный параметр для боевых (продакшен) серверов!
+    restart: always
+
+  api:
+    build: ./api
+    image: my-api:${IMAGE_TAG:-latest}
+    container_name: my_api
+    environment:
+      - DB_HOST=db
+      - DB_NAME=appdb
+      - DB_USER=appuser
+      - DB_PASSWORD=${DB_PASSWORD:-changeme}
+    depends_on:
+      db:
+        condition: service_healthy
     restart: always
 
   db:
