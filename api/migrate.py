@@ -10,7 +10,6 @@ DB_PASSWORD = os.getenv("DB_PASSWORD", "changeme")
 
 
 def wait_for_db():
-    """Ждём, пока Postgres реально начнёт принимать подключения."""
     for attempt in range(30):
         try:
             conn = psycopg2.connect(
@@ -20,6 +19,9 @@ def wait_for_db():
             print(f"✅ DB доступна (попытка {attempt + 1})")
             return
         except OperationalError as e:
+            # 28P01 — неверный пароль (invalid_password), ждать бессмысленно
+            if getattr(e, "pgcode", None) == "28P01" or "password authentication failed" in str(e):
+                raise RuntimeError(f"❌ Неверный пароль БД: {e}") from e
             print(f"⏳ DB ещё не готова (попытка {attempt + 1}): {e}")
             time.sleep(2)
     raise RuntimeError("❌ Не дождались Postgres")
@@ -32,27 +34,17 @@ def run_migrations():
     conn.autocommit = True
     cur = conn.cursor()
 
-    # 1. Таблица test (создаём, если нет)
     cur.execute(
         """
         CREATE TABLE IF NOT EXISTS test (
             id SERIAL PRIMARY KEY,
-            name TEXT NOT NULL
+            name TEXT NOT NULL,
+            email TEXT
         );
         """
     )
     print("✅ Таблица test готова")
 
-    # 2. Колонка email (добавляем, если нет)
-    cur.execute(
-        """
-        ALTER TABLE test
-        ADD COLUMN IF NOT EXISTS email TEXT;
-        """
-    )
-    print("✅ Колонка email готова")
-
-    # 3. Начальные данные (только если таблица пуста)
     cur.execute("SELECT COUNT(*) FROM test;")
     count = cur.fetchone()[0]
     if count == 0:
